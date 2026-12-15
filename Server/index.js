@@ -1,4 +1,5 @@
 const movieRoutes = require("./routes(APIendpoints)/movieroutes");
+const cors = require("cors");
 const express = require("express");
 const dotenv = require("dotenv");
 const connectDB = require("./Config/db");
@@ -8,6 +9,11 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+app.use(
+  cors({
+    origin: "http://localhost:5173",
+  }),
+);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use((req, res, next) => {
