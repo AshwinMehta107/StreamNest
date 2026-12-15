@@ -1,0 +1,31 @@
+# Environment Variables
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Build Files
+dist/
+build/
+.next/
+out/
+
+# Logs
+*.log
+
+# Cache
+.cache/
+.vite/
+
+# Deployment
+.vercel/
+.netlify/
+
+# Testing
+coverage/
+
+# System Files
+.DS_Store
+Thumbs.db
