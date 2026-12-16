@@ -2,6 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { getMovies } from "../Services/api.js";
 import heroFallback from "./assets/hero.png";
 import "./App.css";
+import { useAuth } from "./context/useAuth.js";
+import { useNavigate } from "react-router-dom";
+
 
 // Convert MongoDB movie documents to the existing UI's data format.
 const fallbackPoster = `data:image/svg+xml,${encodeURIComponent(
@@ -53,6 +56,20 @@ function App() {
   const [notice, setNotice] = useState("");
   const [profileOpen, setProfileOpen] = useState(false);
   // Load the catalog from Express / MongoDB Atlas when the page opens.
+
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    try {
+        await logout();
+        navigate("/login", { replace: true });
+    } catch (error) {
+        console.error("Logout failed:", error);
+        setNotice("Unable to logout. Please try again.");
+    }
+}; 
+  
   useEffect(() => {
     let cancelled = false;
 
@@ -170,11 +187,12 @@ function App() {
           </button>
           {profileOpen && (
             <div className='profile-menu'>
-              <b>Ashwin</b>
+              <b>{user?.name || "User"}</b>
+              <p>{user?.email}</p>
               <button onClick={() => setNotice("Profile settings opened")}>
                 Manage profiles
               </button>
-              <button onClick={() => setNotice("Signed out demo")}>
+              <button onClick={handleLogout}>
                 Sign out
               </button>
             </div>
