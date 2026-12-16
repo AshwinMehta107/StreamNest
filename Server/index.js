@@ -36,7 +36,7 @@ app.use((req, res, next) => {
 app.get("/", (req, res) =>
   res.json({ message: "Authentication API is running" }),
 );
-app.use("/auth", authRoutes);
+app.use("/api/auth", authRoutes);
 
 app.use("/api/movies", movieRoutes);
 
