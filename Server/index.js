@@ -1,45 +1,48 @@
-const movieRoutes = require("./routes(APIendpoints)/movieroutes");
-const cors = require("cors");
+
 const express = require("express");
 const dotenv = require("dotenv");
-const connectDB = require("./Config/db");
-const authRoutes = require("./routes(APIendpoints)/authroutes");
+const cors = require("cors");
+const cookieParser = require("cookie-parser");
 
 dotenv.config();
+
+// Database Configuration
+const connectDB = require("./Config/db");
+
+// API Routes
+const authRoutes = require("./routes(APIendpoints)/authroutes");
+const movieRoutes = require("./routes(APIendpoints)/movieroutes");
+
+// Express App
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Middleware
 app.use(
   cors({
     origin: "http://localhost:5173",
+    credentials: true,
   }),
 );
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use((req, res, next) => {
-  const cookieHeader = req.headers.cookie || "";
-  req.cookies = Object.fromEntries(
-    cookieHeader
-      .split(";")
-      .filter(Boolean)
-      .map((cookie) => {
-        const index = cookie.indexOf("=");
-        return [
-          cookie.slice(0, index).trim(),
-          decodeURIComponent(cookie.slice(index + 1)),
-        ];
-      }),
-  );
-  next();
+app.use(cookieParser());
+
+// Home Route
+app.get("/", (req, res) => {
+  res.status(200).json({
+    message: "StreamFlix API is running",
+  });
 });
 
-app.get("/", (req, res) =>
-  res.json({ message: "Authentication API is running" }),
-);
+// Authentication API Routes
 app.use("/api/auth", authRoutes);
 
+// Movies API Routes
 app.use("/api/movies", movieRoutes);
 
+// Start Server
 connectDB()
   .then(() => {
     app.listen(PORT, () => {
