@@ -15,7 +15,7 @@ const movieRoutes = require("./routes(APIendpoints)/movieroutes");
 
 // Express App
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.BACKEND_PORT || process.env.PORT || 3000;
 
 // Middleware
 app.use(
