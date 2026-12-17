@@ -8,6 +8,7 @@ import {
 import heroFallback from "./assets/hero.png";
 import "./App.css";
 import { useAuth } from "./context/useAuth.js";
+import ThemeToggle from "./Components/ThemeToggle.jsx";
 import { useNavigate } from "react-router-dom";
 
 // Convert MongoDB movie documents to the existing UI's data format.
@@ -248,6 +249,7 @@ function App() {
           )}
         </nav>
         <div className='header-actions'>
+          <ThemeToggle />
           <label className='search'>
             <span>⌕</span>
             <input

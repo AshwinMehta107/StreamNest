@@ -1,3 +1,4 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
 html, body, #root { min-width: 320px; min-height: 100%; margin: 0; }
-body { font-family: Inter, Arial, sans-serif; background:#08090d; }
+body { font-family: Inter, Arial, sans-serif; background:#08090d; transition:background-color .25s,color .25s; }
+html[data-theme='light'] body { background:#edf2fb; color:#172039; }

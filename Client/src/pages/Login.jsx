@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth.js";
 import "./Auth.css";
 import { getApiErrorMessage } from "../../Services/api.js";
+import ThemeToggle from "../Components/ThemeToggle.jsx";
 function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -30,6 +31,7 @@ function Login() {
   return (
     <div className='auth-page'>
       <h1 className='auth-brand'><span>S</span>StreamNest</h1>
+      <ThemeToggle className='auth-theme-toggle' />
 
       <div className='auth-container'>
         <h2>Sign In</h2>
