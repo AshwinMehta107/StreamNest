@@ -43,7 +43,7 @@ function Register() {
 
   return (
     <div className='auth-page'>
-      <h1 className='auth-brand'>STREAMFLIX</h1>
+      <h1 className='auth-brand'><span>S</span>StreamNest</h1>
 
       <div className='auth-container'>
         <h2>Sign Up</h2>

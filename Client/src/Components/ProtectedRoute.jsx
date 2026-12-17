@@ -16,7 +16,7 @@ function ProtectedRoute({ children }) {
           color: "white",
         }}
       >
-        Loading StreamFlix...
+        Loading StreamNest...
       </div>
     );
   }

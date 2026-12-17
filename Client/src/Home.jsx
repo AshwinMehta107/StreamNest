@@ -217,9 +217,9 @@ function App() {
     setPlaying(false);
   };
   const rows = [
-    ["Movies on StreamFlix", shownTitles.slice(0, 16)],
-    ["Explore More Movies", shownTitles.slice(16, 33)],
-    ["More to Watch", shownTitles.slice(33)],
+    ["Popular on StreamNest", shownTitles.slice(0, 16)],
+    ["Explore the collection", shownTitles.slice(16, 33)],
+    ["Keep watching", shownTitles.slice(33)],
   ];
   return (
     <main className='app-shell'>
@@ -227,9 +227,9 @@ function App() {
         <button
           className='brand'
           onClick={() => setActiveNav("Home")}
-          aria-label='StreamFlix home'
+          aria-label='StreamNest home'
         >
-          <i>STREAM</i>FLIX
+          <span className='brand-mark'>S</span><i>Stream</i>Nest
         </button>
         <nav>
           {["Home", "TV Shows", "Movies", "New & Popular", "My List"].map(
@@ -292,9 +292,9 @@ function App() {
       >
         <div className='hero-content'>
           <p className='series-tag'>
-            S T R E A M F L I X &nbsp; P R E S E N T S
+            S T R E A M N E S T &nbsp; O R I G I N A L S
           </p>
-          <h1>{featured ? featured.name : "STREAMFLIX"}</h1>
+          <h1>{featured ? featured.name : "STREAMNEST"}</h1>
           <p className='hero-copy'>
             {featured?.description ||
               (loading

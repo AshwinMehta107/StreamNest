@@ -29,7 +29,7 @@ function Login() {
 
   return (
     <div className='auth-page'>
-      <h1 className='auth-brand'>STREAMFLIX</h1>
+      <h1 className='auth-brand'><span>S</span>StreamNest</h1>
 
       <div className='auth-container'>
         <h2>Sign In</h2>
@@ -63,7 +63,7 @@ function Login() {
         </form>
 
         <p className='auth-switch'>
-          New to StreamFlix? <Link to='/register'>Sign up now</Link>
+          New to StreamNest? <Link to='/register'>Create an account</Link>
         </p>
       </div>
     </div>
