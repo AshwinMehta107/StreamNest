@@ -5,12 +5,33 @@ const API = axios.create({
   withCredentials: true,
 });
 
-// Fetch movies with search and filters
+// Get movies with search and filters
 export const getMovies = async (filters = {}) => {
   const response = await API.get("/movies", {
     params: filters,
   });
 
+  return response.data;
+};
+
+// Get watchlist
+export const getWatchlist = async () => {
+  const response = await API.get("/watchlist");
+  return response.data;
+};
+
+// Add movie to watchlist
+export const addMovieToWatchlist = async (movieId) => {
+  const response = await API.post("/watchlist", {
+    movieId,
+  });
+
+  return response.data;
+};
+
+// Remove movie from watchlist
+export const removeMovieFromWatchlist = async (movieId) => {
+  const response = await API.delete(`/watchlist/${movieId}`);
   return response.data;
 };
 

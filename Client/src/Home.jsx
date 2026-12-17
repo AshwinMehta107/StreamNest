@@ -1,10 +1,14 @@
-import { useEffect, useMemo, useState } from "react";
-import { getMovies } from "../Services/api.js";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  getMovies,
+  getWatchlist,
+  addMovieToWatchlist,
+  removeMovieFromWatchlist,
+} from "../Services/api.js";
 import heroFallback from "./assets/hero.png";
 import "./App.css";
 import { useAuth } from "./context/useAuth.js";
 import { useNavigate } from "react-router-dom";
-
 
 // Convert MongoDB movie documents to the existing UI's data format.
 const fallbackPoster = `data:image/svg+xml,${encodeURIComponent(
@@ -50,11 +54,19 @@ function App() {
   const [retry, setRetry] = useState(0);
   const [activeNav, setActiveNav] = useState("Home");
   const [query, setQuery] = useState("");
-  const [myList, setMyList] = useState([]);
+  const [savedMovies, setSavedMovies] = useState([]);
+  const [watchlistLoading, setWatchlistLoading] = useState(true);
+  const [watchlistError, setWatchlistError] = useState("");
+  const watchlistBusy = useRef(false);
+
+  const myList = savedMovies.map((movie) => movie.id);
   const [selected, setSelected] = useState(null);
   const [playing, setPlaying] = useState(false);
   const [notice, setNotice] = useState("");
   const [profileOpen, setProfileOpen] = useState(false);
+  const genre = "";
+  const year = "";
+  const rating = "";
   // Load the catalog from Express / MongoDB Atlas when the page opens.
 
   const { user, logout } = useAuth();
@@ -79,6 +91,9 @@ function App() {
       try {
         const data = await getMovies({
           search: query.trim(),
+          genre,
+          year,
+          rating,
         });
         if (data?.success !== true || !Array.isArray(data.movies)) {
           throw new Error("Unexpected movies API response");
@@ -100,11 +115,47 @@ function App() {
       }
     }
 
-    loadMovies();
+    const timer = setTimeout(() => {
+      loadMovies();
+    }, 350);
+  
+    return () => {
+      clearTimeout(timer);
+      cancelled = true;
+    };
+  }, [retry, query, genre, year, rating]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadWatchlist = async () => {
+      setWatchlistLoading(true);
+      setWatchlistError("");
+
+      try {
+        const data = await getWatchlist();
+
+        if (!cancelled) {
+          setSavedMovies(data.movies.map(normalizeMovie));
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setWatchlistError("Unable to load watchlist");
+          console.error("Watchlist Error:", error);
+        }
+      } finally {
+        if (!cancelled) {
+          setWatchlistLoading(false);
+        }
+      }
+    };
+
+    loadWatchlist();
+
     return () => {
       cancelled = true;
     };
-  }, [retry, query]);
+  }, [user?.id]);
 
   
   const featured =
@@ -116,20 +167,51 @@ function App() {
       ),
     [titles, query],
   );
-  const addToList = (title) => {
-    const included = myList.includes(title.id);
-    setMyList((current) =>
-      included
-        ? current.filter((id) => id !== title.id)
-        : [...current, title.id],
-    );
-    setNotice(
-      included
-        ? `${title.name} removed from My List`
-        : `${title.name} added to My List`,
-    );
-    setTimeout(() => setNotice(""), 2600);
-  };
+  const addToList = async (title) => {
+    if (watchlistBusy.current || watchlistLoading) return;
+
+    if (watchlistError) {
+        setNotice("Unable to load watchlist. Please refresh.");
+        return;
+    }
+
+    watchlistBusy.current = true;
+
+    try {
+        const included = myList.includes(title.id);
+
+        if (included) {
+            await removeMovieFromWatchlist(title.id);
+
+            setSavedMovies(current =>
+                current.filter(movie => movie.id !== title.id)
+            );
+
+            setNotice(`${title.name} removed from My List`);
+
+        } else {
+            await addMovieToWatchlist(title.id);
+
+            setSavedMovies(current => [
+                title,
+                ...current
+            ]);
+
+            setNotice(`${title.name} added to My List`);
+        }
+
+    } catch (error) {
+        console.error("Watchlist Error:", error);
+
+        setNotice(
+            error.response?.data?.message ||
+            "Unable to update watchlist"
+        );
+    } finally {
+        watchlistBusy.current = false;
+        setTimeout(() => setNotice(""), 2600);
+    }
+};
   const selectTitle = (title) => {
     setSelected(title);
     setPlaying(false);
@@ -272,7 +354,7 @@ function App() {
               </p>
             </div>
             <MovieRow
-              titles={titles.filter((x) => myList.includes(x.id))}
+              titles={savedMovies}
               onSelect={selectTitle}
               onList={addToList}
               myList={myList}

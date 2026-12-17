@@ -12,6 +12,7 @@ const connectDB = require("./Config/db");
 // API Routes
 const authRoutes = require("./routes(APIendpoints)/authroutes");
 const movieRoutes = require("./routes(APIendpoints)/movieroutes");
+const watchlistRoutes = require("./routes(APIendpoints)/watchlistroutes");
 
 // Express App
 const app = express();
@@ -41,6 +42,9 @@ app.use("/api/auth", authRoutes);
 
 // Movies API Routes
 app.use("/api/movies", movieRoutes);
+
+//Watchlist Routes 
+app.use("/api/watchlist", watchlistRoutes);
 
 // Start Server
 connectDB()
