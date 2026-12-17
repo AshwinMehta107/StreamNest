@@ -1,4 +1,5 @@
-const express = require("express");
+const express = require("express");const { loginLimiter } = require("../middleware/rateLimiter");
+
 
 const {
   register,
@@ -17,7 +18,7 @@ const {
 const router = express.Router();
 
 router.post("/register", validateRegister, register);
-router.post("/login", validateLogin, login);
+router.post("/login", loginLimiter, validateLogin, login);
 router.post("/logout", logout);
 router.get("/me", authMiddleware, me);
 

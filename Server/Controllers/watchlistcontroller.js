@@ -68,15 +68,7 @@ const addToWatchlist = async (req, res , next) => {
       return res.status(409).json({
         message: "Movie already in watchlist",
       });
-    }} catch (error) {
-    if (error.code === 11000) {
-        return res.status(409).json({
-            message: "Movie already in watchlist"
-        });
     }
-
-    return next(error);
-}
 
     return next(error);
   }
