@@ -16,34 +16,64 @@ const setTokenCookie = (res, token) => {
   });
 };
 
-module.exports.register = async (req, res) => {
+module.exports.register = async (req, res , next) => {
   try {
     const { name, email, password } = req.body;
-    if (!name || !email || !password) return res.status(400).json({ message: "Name, email, and password are required" });
+    if (!name || !email || !password)
+      return res
+        .status(400)
+        .json({ message: "Name, email, and password are required" });
 
     const normalizedEmail = email.toLowerCase().trim();
-    if (await User.findOne({ email: normalizedEmail })) return res.status(409).json({ message: "User already exists" });
+    if (await User.findOne({ email: normalizedEmail }))
+      return res.status(409).json({ message: "User already exists" });
 
-    const user = await User.create({ name, email: normalizedEmail, password: await bcrypt.hash(password, 12) });
+    const user = await User.create({
+      name,
+      email: normalizedEmail,
+      password: await bcrypt.hash(password, 12),
+    });
     setTokenCookie(res, createToken(user._id));
-    return res.status(201).json({ message: "User registered successfully", user: { id: user._id, name: user.name, email: user.email } });
+    return res
+      .status(201)
+      .json({
+        message: "User registered successfully",
+        user: { id: user._id, name: user.name, email: user.email },
+      });
   } catch (error) {
-    return res.status(500).json({ message: "Unable to register user" });
+    if (error.code === 11000) {
+      return res.status(409).json({
+        message: "User already exists",
+      });
+    }
+
+    return next(error);
   }
 };
 
-module.exports.login = async (req, res) => {
+module.exports.login = async (req, res , next) => {
   try {
     const { email, password } = req.body;
-    if (!email || !password) return res.status(400).json({ message: "Email and password are required" });
+    if (!email || !password)
+      return res
+        .status(400)
+        .json({ message: "Email and password are required" });
 
-    const user = await User.findOne({ email: email.toLowerCase().trim() }).select("+password");
-    if (!user || !(await bcrypt.compare(password, user.password))) return res.status(401).json({ message: "Invalid email or password" });
+    const user = await User.findOne({
+      email: email.toLowerCase().trim(),
+    }).select("+password");
+    if (!user || !(await bcrypt.compare(password, user.password)))
+      return res.status(401).json({ message: "Invalid email or password" });
 
     setTokenCookie(res, createToken(user._id));
-    return res.status(200).json({ message: "Logged in successfully", user: { id: user._id, name: user.name, email: user.email } });
+    return res
+      .status(200)
+      .json({
+        message: "Logged in successfully",
+        user: { id: user._id, name: user.name, email: user.email },
+      });
   } catch (error) {
-    return res.status(500).json({ message: "Unable to log in" });
+    return next(error);
   }
 };
 

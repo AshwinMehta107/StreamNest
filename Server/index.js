@@ -3,7 +3,7 @@ const express = require("express");
 const dotenv = require("dotenv");
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
-
+const { notFound, errorHandler } = require("./middleware/error.middleware");
 dotenv.config();
 
 // Database Configuration
@@ -45,6 +45,9 @@ app.use("/api/movies", movieRoutes);
 
 //Watchlist Routes 
 app.use("/api/watchlist", watchlistRoutes);
+app.use(notFound);
+app.use(errorHandler);
+
 
 // Start Server
 connectDB()

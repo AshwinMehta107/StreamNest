@@ -1,11 +1,12 @@
 const Watchlist = require("../Models/watchlist");
 const Movie = require("../Models/movie");
 
+
 const isValidId = (id) =>
   typeof id === "string" && /^[a-fA-F0-9]{24}$/.test(id);
 
 // Get user's watchlist
-const getWatchlist = async (req, res) => {
+const getWatchlist = async (req, res , next) => {
   try {
     const items = await Watchlist.find({
       userId: req.user._id,
@@ -29,16 +30,12 @@ const getWatchlist = async (req, res) => {
       movies: savedMovies,
     });
   } catch (error) {
-    console.error("Watchlist Error:", error.message);
-
-    return res.status(500).json({
-      message: "Unable to fetch watchlist",
-    });
+    return next(error);
   }
 };
 
 // Add movie to watchlist
-const addToWatchlist = async (req, res) => {
+const addToWatchlist = async (req, res , next) => {
   try {
     const movieId = req.body?.movieId;
 
@@ -71,18 +68,22 @@ const addToWatchlist = async (req, res) => {
       return res.status(409).json({
         message: "Movie already in watchlist",
       });
+    }} catch (error) {
+    if (error.code === 11000) {
+        return res.status(409).json({
+            message: "Movie already in watchlist"
+        });
     }
 
-    console.error("Add Watchlist Error:", error.message);
+    return next(error);
+}
 
-    return res.status(500).json({
-      message: "Unable to add movie",
-    });
+    return next(error);
   }
 };
 
 // Remove movie from watchlist
-const removeFromWatchlist = async (req, res) => {
+const removeFromWatchlist = async (req, res , next) => {
   try {
     const { movieId } = req.params;
 
@@ -108,11 +109,7 @@ const removeFromWatchlist = async (req, res) => {
       message: "Movie removed from watchlist",
     });
   } catch (error) {
-    console.error("Remove Watchlist Error:", error.message);
-
-    return res.status(500).json({
-      message: "Unable to remove movie",
-    });
+    return next(error);
   }
 };
 

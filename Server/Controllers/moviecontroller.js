@@ -1,7 +1,7 @@
 const Movie = require("../Models/movie");
 
 // Fetch movies with search and filters
-const getAllMovies = async (req, res) => {
+const getAllMovies = async (req, res , next) => {
   try {
     const { search, genre, year, rating } = req.query;
 
@@ -58,12 +58,7 @@ const getAllMovies = async (req, res) => {
       movies,
     });
   } catch (error) {
-    console.error("Movies Error:", error.message);
-
-    return res.status(500).json({
-      success: false,
-      message: "Failed to fetch movies",
-    });
+    return next(error);
   }
 };
 
