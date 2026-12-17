@@ -2,12 +2,15 @@ import axios from "axios";
 
 const API = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
-  withCredentials:true
+  withCredentials: true,
 });
 
-// Fetch all movies
-export const getMovies = async () => {
-  const response = await API.get("/movies");
+// Fetch movies with search and filters
+export const getMovies = async (filters = {}) => {
+  const response = await API.get("/movies", {
+    params: filters,
+  });
+
   return response.data;
 };
 

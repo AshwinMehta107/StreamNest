@@ -77,7 +77,9 @@ function App() {
       setLoading(true);
       setError("");
       try {
-        const data = await getMovies();
+        const data = await getMovies({
+          search: query.trim(),
+        });
         if (data?.success !== true || !Array.isArray(data.movies)) {
           throw new Error("Unexpected movies API response");
         }
@@ -102,8 +104,9 @@ function App() {
     return () => {
       cancelled = true;
     };
-  }, [retry]);
+  }, [retry, query]);
 
+  
   const featured =
     titles.find((title) => title.image !== fallbackPoster) || titles[0];
   const shownTitles = useMemo(
