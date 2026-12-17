@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth.js";
 import "./Auth.css";
-
+import { getApiErrorMessage } from "../../Services/api.js";
 function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -21,9 +21,7 @@ function Login() {
       await login(email, password);
       navigate("/", { replace: true });
     } catch (err) {
-      setError(
-        err.response?.data?.message || "Unable to login. Please try again.",
-      );
+      setError(getApiErrorMessage(err));
     } finally {
       setLoading(false);
     }

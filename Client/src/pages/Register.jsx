@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth.js";
 import "./Auth.css";
+import { getApiErrorMessage } from "../../Services/api.js";
 
 function Register() {
   const [name, setName] = useState("");
@@ -34,9 +35,7 @@ function Register() {
       await register(name.trim(), email.trim(), password);
       navigate("/", { replace: true });
     } catch (err) {
-      setError(
-        err.response?.data?.message || "Registration failed. Please try again.",
-      );
+      setError(getApiErrorMessage(err));
     } finally {
       setLoading(false);
     }
